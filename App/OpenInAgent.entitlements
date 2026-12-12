@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  The host app is NOT sandboxed: it must write the runner script into the
+  extension's ~/Library/Application Scripts folder, and it scans
+  ~/Applications for installed tools. Distribute with Developer ID, not the
+  Mac App Store (see DESIGN.md).
+-->
+<dict>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(OPENINAGENT_APP_GROUP)</string>
+	</array>
+</dict>
+</plist>

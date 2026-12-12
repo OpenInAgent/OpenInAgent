@@ -1,0 +1,115 @@
+# XcodeGen spec. Generate the Xcode project with:
+#   brew install xcodegen
+#   xcodegen generate
+#
+# Before building, set DEVELOPMENT_TEAM below (or pass it to xcodebuild) and,
+# if you like, change BUNDLE_ID_PREFIX. A free personal team works for local use.
+
+name: OpenInAgent
+
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    BUNDLE_ID_PREFIX: com.example.openinagent
+    DEVELOPMENT_TEAM: ""                 # <- your 10-character Team ID
+    # Team-prefixed App Group: works without a provisioning profile on macOS and
+    # avoids the macOS 15 "access data from other apps" prompt.
+    OPENINAGENT_APP_GROUP: "$(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX)"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    DEAD_CODE_STRIPPING: YES
+
+targets:
+
+  # Host app: settings window, installs the helper script, embeds the extension
+  # and the toolbar app.
+  OpenInAgent:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+      - path: Shared/Sources
+      - path: Shared/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: OpenInAgent
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX)
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/OpenInAgent.entitlements
+    dependencies:
+      - target: OpenInAgentFinderExtension      # embedded in Contents/PlugIns
+      - target: OpenInAgentToolbar               # copied into Contents/Helpers
+        embed: true
+        codeSign: true
+        copy:
+          # Nested apps belong in Contents/Helpers, not Resources: codesign
+          # seals Resources as data, which breaks notarization of nested code.
+          destination: wrapper
+          subpath: Contents/Helpers
+      - sdk: FinderSync.framework
+    scheme:
+      testTargets:
+        - OpenInAgentTests
+
+  # Finder Sync extension: right-click menu + toolbar dropdown. Sandboxed.
+  OpenInAgentFinderExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: FinderExtension
+      - path: Shared/Sources
+      - path: Shared/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: OpenInAgentFinderExtension
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).FinderExtension
+        INFOPLIST_FILE: FinderExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FinderExtension/OpenInAgentFinderExtension.entitlements
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: FinderSync.framework
+
+  # cdto-style one-click toolbar app ("Open in Agent.app"). Not sandboxed.
+  OpenInAgentToolbar:
+    type: application
+    platform: macOS
+    sources:
+      - path: Toolbar
+      - path: Shared/Sources
+      - path: Shared/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: "Open in Agent"
+        PRODUCT_MODULE_NAME: OpenInAgentToolbar
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).Toolbar
+        INFOPLIST_FILE: Toolbar/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Toolbar/OpenInAgentToolbar.entitlements
+        SKIP_INSTALL: YES
+    scheme: {}
+
+  # Unit tests for the Foundation-only core (no app host needed).
+  OpenInAgentTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+      - path: Shared/Sources/Tool.swift
+      - path: Shared/Sources/LaunchPlan.swift
+      - path: Shared/Sources/CommandLocator.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).Tests
+        GENERATE_INFOPLIST_FILE: YES
