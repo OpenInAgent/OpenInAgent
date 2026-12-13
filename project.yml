@@ -8,14 +8,14 @@
 name: OpenInAgent
 
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: io.github.openinagent
   deploymentTarget:
     macOS: "13.0"
   createIntermediateGroups: true
 
 settings:
   base:
-    BUNDLE_ID_PREFIX: com.example.openinagent
+    BUNDLE_ID_PREFIX: io.github.openinagent
     DEVELOPMENT_TEAM: ""                 # <- your 10-character Team ID
     # Team-prefixed App Group: works without a provisioning profile on macOS and
     # avoids the macOS 15 "access data from other apps" prompt.

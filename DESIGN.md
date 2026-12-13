@@ -1,6 +1,6 @@
 # OpenInAgent design
 
-OpenInAgent adds "Open in <tool>" to Finder so the folder you are looking at opens in a coding tool: an AI editor (Cursor, Windsurf, Zed, Antigravity, Kiro), an AI agent in the terminal (Claude Code, Codex CLI, Gemini CLI), a classic editor or IDE (VS Code, Xcode, JetBrains), a terminal, or a Git client.
+OpenInAgent adds "Open in <tool>" to Finder so the folder you are looking at opens in a coding tool: an AI editor (Cursor, Windsurf, Zed, Antigravity, Kiro), an AI agent in the terminal (Claude Code, Codex CLI, Gemini CLI, Copilot CLI, Cursor CLI, Amp and others), a classic editor or IDE (VS Code, Xcode, JetBrains), a terminal, or a Git client.
 
 Status: skeleton written on Linux on 2026-12-12 and reviewed the same day (section 8). **It has not been compiled or run.** Expect a round of small fixes in Xcode on first build.
 
@@ -80,12 +80,12 @@ The runner was tested on Linux with stubbed `open`/`osascript`: a folder named `
 
 ## 4. Supported tools (built-in catalog)
 
-On by default when installed: Cursor, Windsurf, Zed, Antigravity, Kiro, Trae, Claude Code, Codex CLI, VS Code, Xcode, Terminal, iTerm2, Ghostty. Everything else can be switched on in Settings.
+On by default when installed: Cursor, Windsurf, Zed, Antigravity, Kiro, Trae, every terminal agent in the catalog (only installed ones count), VS Code, Xcode, Terminal, iTerm2, Ghostty. Everything else can be switched on in Settings.
 
 | Group | Tools | How it opens |
 | --- | --- | --- |
 | AI editors | Cursor `com.todesktop.230313mzl4w4u92`, Windsurf `com.exafunction.windsurf` (now Devin.app), Zed `dev.zed.Zed`, Antigravity `com.google.antigravity-ide` / `com.google.antigravity`, Kiro `dev.kiro.desktop`, Trae `com.trae.app` (unverified) | `open -a <app> <paths>` |
-| AI agents (terminal) | Claude Code `claude`, Codex CLI `codex`, Gemini CLI `gemini`, opencode, Aider | new Terminal/iTerm2 window: `cd <dir> && <cmd>` |
+| AI agents (terminal) | Claude Code `claude`, Codex CLI `codex`, Gemini CLI `gemini`, opencode `opencode`, Aider `aider`, GitHub Copilot CLI `copilot`, Cursor CLI `cursor-agent`, Amp `amp`, Kiro CLI `kiro-cli`, Droid `droid`, Qwen Code `qwen`, Goose `goose session`, Crush `crush`, Cline CLI `cline`, Mistral Vibe `vibe` (commands checked against each project's own docs, 2026-12-13) | new Terminal/iTerm2 window: `cd <dir> && <cmd>` |
 | AI desktop apps (experimental, off) | Claude `com.anthropic.claudefordesktop`, Codex `com.openai.codex` | `open -a <app> <dir>`; may only bring the app forward |
 | Editors | VS Code, VS Code Insiders, VSCodium, Sublime Text, Nova, BBEdit | `open -a <app> <paths>` |
 | IDEs | Xcode `com.apple.dt.Xcode`, IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, RustRover, PhpStorm, RubyMine, Android Studio | `open -a <app> <paths>` |

@@ -14,7 +14,7 @@ enum ScriptInstaller {
 
     /// Must match the extension's PRODUCT_BUNDLE_IDENTIFIER in project.yml.
     static var extensionBundleID: String {
-        (Bundle.main.bundleIdentifier ?? "com.example.openinagent") + ".FinderExtension"
+        (Bundle.main.bundleIdentifier ?? "io.github.openinagent") + ".FinderExtension"
     }
 
     static var scriptsDirectory: URL {

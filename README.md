@@ -1,6 +1,6 @@
 # OpenInAgent
 
-Open the current Finder folder in your coding tools: AI editors (Cursor, Windsurf, Zed, Antigravity, Kiro), AI agents in the terminal (Claude Code, Codex CLI), editors and IDEs (VS Code, Xcode, JetBrains), terminals and Git clients.
+Open the current Finder folder in your coding tools: AI editors (Cursor, Windsurf, Zed, Antigravity, Kiro), AI agents in the terminal (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Cursor CLI, Amp and 9 more), editors and IDEs (VS Code, Xcode, JetBrains), terminals and Git clients.
 
 Three ways to use it:
 
@@ -18,7 +18,7 @@ Three ways to use it:
 
 ## Build
 
-1. Open `project.yml` and set `DEVELOPMENT_TEAM` to your Team ID. Change `BUNDLE_ID_PREFIX` from `com.example.openinagent` to your own if you plan to share builds.
+1. Open `project.yml` and set `DEVELOPMENT_TEAM` to your Team ID. Change `BUNDLE_ID_PREFIX` from `io.github.openinagent` to your own if you plan to share builds.
 2. Generate the project and build:
 
    ```
@@ -45,7 +45,7 @@ Three ways to use it:
 
      ```
      pluginkit -m -p com.apple.FinderSync -v | grep -i openinagent
-     pluginkit -e use -i com.example.openinagent.FinderExtension
+     pluginkit -e use -i io.github.openinagent.FinderExtension
      ```
 
      (use your own bundle prefix).
