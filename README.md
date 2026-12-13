@@ -8,7 +8,18 @@ Three ways to use it:
 - **Toolbar dropdown** from the Finder extension (two clicks).
 - **One-click toolbar button** "Open in Agent" (cdto style): click opens your default tool, ⌥-click shows a menu. Works even without the extension.
 
-> Status: untested skeleton. It was written without a Mac, so the first build will likely need small fixes. See DESIGN.md, section 8.
+> Status: early. It builds and its unit tests pass on GitHub's macOS runners (Xcode 16.4, macOS 15), but nobody has tried it on a real Mac yet. See DESIGN.md, section 8.
+
+## Install the package
+
+Download `OpenInAgent-<version>.pkg` from the [Releases](https://github.com/OpenInAgent/OpenInAgent/releases) page, open it and follow the installer. It puts `OpenInAgent.app` in /Applications. Then open the app once and follow "Install and turn on" below.
+
+Packages that say "ad-hoc signed" (every build so far) are test builds:
+
+- **macOS blocks the installer** because it isn't from an identified developer. On macOS 15 and later, open it, click Done, then go to System Settings > Privacy & Security and click **Open Anyway** next to the package. On macOS 13 and 14, Control-click the package and choose Open. Only do this for a package you downloaded from this repository.
+- **Your choices in the app don't reach the Finder menu.** Sharing settings with the Finder extension needs an Apple Team ID (the App Group), which an ad-hoc build doesn't have. The Finder menu then shows the built-in defaults: the default apps you have installed, plus Claude Code and Codex CLI even if they aren't installed. The one-click toolbar button and the app itself work normally.
+
+A package signed with a Developer ID and notarized has neither problem. See "Release builds on GitHub" below.
 
 ## Requirements
 
@@ -35,6 +46,29 @@ Three ways to use it:
    ```
 
    This builds a Release copy, puts it in `/Applications/OpenInAgent.app` and launches it.
+
+### Build an installer package
+
+```
+./scripts/package.sh
+```
+
+This makes `dist/OpenInAgent-<version>.pkg`, ad-hoc signed. To sign it, set `DEVELOPMENT_TEAM`, `APP_SIGN_IDENTITY` ("Developer ID Application: …") and `INSTALLER_SIGN_IDENTITY` ("Developer ID Installer: …"); add `NOTARY_KEY_PATH`, `NOTARY_KEY_ID` and `NOTARY_ISSUER_ID` (an App Store Connect API key) to notarize it too. The variables are listed at the top of the script.
+
+### Release builds on GitHub
+
+`.github/workflows/build.yml` runs on every push and pull request: it runs the unit tests and builds the package on a macOS runner, and keeps the package as a download on the run's page (Actions > Build > the run > Artifacts). Pushing a tag such as `v0.1.0` also makes a **draft** release with the package attached; it stays private until someone publishes it.
+
+Without signing secrets the package is ad-hoc signed. To ship signed and notarized packages, add these repository secrets (Settings > Secrets and variables > Actions). They need a paid Apple Developer Program membership:
+
+| Secret | What it is |
+| --- | --- |
+| `APPLE_TEAM_ID` | Your 10-character Team ID |
+| `MACOS_DEVELOPER_ID_APP_P12` | A "Developer ID Application" certificate with its private key, exported as .p12, then base64 (`base64 -i cert.p12 \| pbcopy`) |
+| `MACOS_DEVELOPER_ID_INSTALLER_P12` | The same for a "Developer ID Installer" certificate |
+| `MACOS_P12_PASSWORD` | The password you gave the .p12 files |
+| `NOTARY_API_KEY_P8` | An App Store Connect API key (.p8), base64 |
+| `NOTARY_API_KEY_ID`, `NOTARY_API_ISSUER_ID` | That key's Key ID and Issuer ID |
 
 ## Install and turn on
 

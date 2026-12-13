@@ -80,7 +80,7 @@ The runner was tested on Linux with stubbed `open`/`osascript`: a folder named `
 
 ## 4. Supported tools (built-in catalog)
 
-On by default when installed: Cursor, Windsurf, Zed, Antigravity, Kiro, Trae, every terminal agent in the catalog (only installed ones count), VS Code, Xcode, Terminal, iTerm2, Ghostty. Everything else can be switched on in Settings.
+On by default when installed: Cursor, Windsurf, Zed, Antigravity, Kiro, Trae, Claude Code, Codex CLI, VS Code, Xcode, Terminal, iTerm2, Ghostty. Everything else can be switched on in Settings.
 
 | Group | Tools | How it opens |
 | --- | --- | --- |
@@ -154,6 +154,10 @@ Risks to check on the first real run:
 - Automation prompts: when the extension starts an agent, macOS decides which process asks to control Terminal/iTerm2. If no prompt appears and nothing opens, check Privacy & Security > Automation.
 - App Group with a free personal team: team-prefixed groups should work on macOS without a profile, but this is the first thing to check if the extension shows "no tools enabled".
 - Finder Sync extensions are slow to pick up rebuilds; `killall Finder` after each install.
+
+### First compile (2026-12-13)
+
+The first build ran on GitHub Actions (`macos-15`, Xcode 16.4): no compile errors or Swift warnings, and all 19 unit tests passed. `scripts/package.sh` builds the installer package; Release builds turn off `CODE_SIGN_INJECT_BASE_ENTITLEMENTS` so the debug-only `get-task-allow` entitlement, which notarization rejects, stays out. Ad-hoc builds have no Team ID, so their App Group id starts with "." and SharedSettings ignores it: the extension then runs on built-in defaults. Not yet run on a real Mac.
 
 ## 9. Known gaps and next steps
 
