@@ -1,8 +1,10 @@
 # Builds and tests OpenInAgent on a macOS runner and makes the installer
 # package (OpenInAgent-<version>.pkg), kept as a workflow artifact.
 #
-# Pushing a tag such as v0.1.0 also creates a DRAFT GitHub release with the
-# package attached. Nothing is published until someone presses Publish.
+# Pushing a tag such as v0.1.0, or running the workflow by hand with
+# "Make a draft release" ticked, also creates a DRAFT GitHub release
+# (tag v<version>) with the package attached. Nothing is published, and the
+# tag isn't created, until someone presses Publish.
 #
 # Signing is optional. Without these repository secrets the app and package
 # are ad-hoc signed (fine for testing on your own Mac, see README):
@@ -22,6 +24,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Make a draft release v<version> with the package
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -150,7 +157,7 @@ jobs:
           rm -f "$RUNNER_TEMP/notary.p8"
 
   draft-release:
-    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    if: (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) || (github.event_name == 'workflow_dispatch' && inputs.draft_release)
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -163,12 +170,12 @@ jobs:
       - name: Create or update the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: v${{ needs.build.outputs.version }}
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" dist/* --draft --title "OpenInAgent $TAG" \
+            gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "OpenInAgent $TAG" \
               --notes "Installer package for OpenInAgent $TAG. See the README for install steps." \
               --repo "$GITHUB_REPOSITORY"
           fi
