@@ -57,7 +57,7 @@ This makes `dist/OpenInAgent-<version>.pkg`, ad-hoc signed. To sign it, set `DEV
 
 ### Release builds on GitHub
 
-`.github/workflows/build.yml` runs on every push and pull request: it runs the unit tests and builds the package on a macOS runner, and keeps the package as a download on the run's page (Actions > Build > the run > Artifacts). Pushing a tag such as `v0.1.0` also makes a **draft** release with the package attached; it stays private until someone publishes it.
+`.github/workflows/build.yml` runs on every push and pull request: it runs the unit tests and builds the package on a macOS runner, and keeps the package as a download on the run's page (Actions > Build > the run > Artifacts). Running it by hand (Actions > Build > Run workflow, tick "Make a draft release"), or pushing a tag such as `v0.1.0`, also makes a **draft** release with the package attached. A draft stays private until someone presses Publish.
 
 Without signing secrets the package is ad-hoc signed. To ship signed and notarized packages, add these repository secrets (Settings > Secrets and variables > Actions). They need a paid Apple Developer Program membership:
 
