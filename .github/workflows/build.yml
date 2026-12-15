@@ -3,8 +3,9 @@
 #
 # Pushing a tag such as v0.1.0, or running the workflow by hand with
 # "Make a draft release" ticked, also creates a DRAFT GitHub release
-# (tag v<version>) with the package attached. Nothing is published, and the
-# tag isn't created, until someone presses Publish.
+# (tag v<version>) with the package attached. Running it by hand with
+# "Publish release" ticked publishes that release (a pre-release while the
+# package is unsigned). Text comes from .github/release-notes.md.
 #
 # Signing is optional. Without these repository secrets the app and package
 # are ad-hoc signed (fine for testing on your own Mac, see README):
@@ -29,6 +30,10 @@ on:
         description: Make a draft release v<version> with the package
         type: boolean
         default: false
+      publish_release:
+        description: Publish release v<version> now (as a pre-release while builds are unsigned)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,6 +48,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       version: ${{ steps.version.outputs.version }}
+      signed: ${{ steps.package.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -157,7 +163,7 @@ jobs:
           rm -f "$RUNNER_TEMP/notary.p8"
 
   draft-release:
-    if: (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) || (github.event_name == 'workflow_dispatch' && inputs.draft_release)
+    if: (github.ref_type == 'tag' && startsWith(github.ref_name, 'v')) || (github.event_name == 'workflow_dispatch' && (inputs.draft_release || inputs.publish_release))
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -167,15 +173,28 @@ jobs:
         with:
           name: OpenInAgent-${{ needs.build.outputs.version }}-pkg
           path: dist
-      - name: Create or update the draft release
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: Create or update the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.build.outputs.version }}
+          PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release }}
+          SIGNED: ${{ needs.build.outputs.signed }}
         run: |
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          repo="$GITHUB_REPOSITORY"
+          if gh release view "$TAG" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber --repo "$repo"
           else
-            gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "OpenInAgent $TAG" \
-              --notes "Installer package for OpenInAgent $TAG. See the README for install steps." \
-              --repo "$GITHUB_REPOSITORY"
+            gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" \
+              --title "OpenInAgent ${TAG#v}" --notes-file .github/release-notes.md --repo "$repo"
+          fi
+          if [[ "$PUBLISH" == "true" ]]; then
+            # Unsigned (ad-hoc) packages go out as pre-releases.
+            prerelease=true
+            [[ "$SIGNED" == "1" ]] && prerelease=false
+            gh release edit "$TAG" --repo "$repo" --draft=false --prerelease="$prerelease" \
+              --target "$GITHUB_SHA" --notes-file .github/release-notes.md
+            gh release view "$TAG" --repo "$repo" --json url,isDraft,isPrerelease
           fi
