@@ -109,6 +109,8 @@ targets:
       - path: Shared/Sources/Tool.swift
       - path: Shared/Sources/LaunchPlan.swift
       - path: Shared/Sources/CommandLocator.swift
+      - path: Shared/Resources/tools.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).Tests
