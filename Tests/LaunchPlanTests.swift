@@ -86,4 +86,21 @@ final class LaunchPlanTests: XCTestCase {
         XCTAssertFalse(tool.acceptsFiles)
         XCTAssertEqual(tool.commandExecutable, "codex")
     }
+
+    func testDirQueryIsPercentEncodedForURLSchemes() throws {
+        let folder = try makeFolder("my proj&a#b?c=d+e")
+        let tool = Tool(id: "warp", name: "Warp", kind: .app, category: .terminal,
+                        openArgs: ["-a", "{app}", "warp://action/new_window?path={dirQuery}"],
+                        acceptsFiles: false)
+        let args = LaunchPlan.runnerArguments(tool: tool,
+                                              appURL: URL(fileURLWithPath: "/Applications/Warp.app"),
+                                              targets: [folder],
+                                              terminalHost: .terminal)
+        let url = try XCTUnwrap(args?.last)
+        XCTAssertTrue(url.hasPrefix("warp://action/new_window?path=/"))
+        XCTAssertTrue(url.hasSuffix("/my%20proj%26a%23b%3Fc%3Dd%2Be"), url)
+        let comps = try XCTUnwrap(URLComponents(string: url))
+        XCTAssertEqual(comps.queryItems?.first?.value.map { URL(fileURLWithPath: $0).standardizedFileURL.path },
+                       folder.standardizedFileURL.path)
+    }
 }

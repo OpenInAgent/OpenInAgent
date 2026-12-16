@@ -84,18 +84,21 @@ On by default when installed: Cursor, Windsurf, Zed, Antigravity, Kiro, Trae, Cl
 
 | Group | Tools | How it opens |
 | --- | --- | --- |
-| AI editors | Cursor `com.todesktop.230313mzl4w4u92` (now Grok Build.app), Windsurf `com.exafunction.windsurf` (now Devin.app), Zed `dev.zed.Zed`, Antigravity `com.google.antigravity-ide` / `com.google.antigravity`, Kiro `dev.kiro.desktop`, Trae `com.trae.app`, Trae CN `cn.trae.app`, Qoder `com.qoder.app`, CodeBuddy `com.tencent.codebuddy`, Void `com.voideditor.Void`, JetBrains Air `com.jetbrains.air`, Delta `com.zed-industries.delta` | `open -a <app> <paths>` |
+| AI editors | Cursor `com.todesktop.230313mzl4w4u92` (now Grok Build.app), Windsurf `com.exafunction.windsurf` (now Devin.app), Zed `dev.zed.Zed`, Antigravity `com.google.antigravity-ide` / `com.google.antigravity`, Kiro `dev.kiro.desktop`, Trae `com.trae.app`, Trae CN `cn.trae.app`, Qoder `com.qoder.app`, CodeBuddy `com.tencent.codebuddy`, Void `com.voideditor.Void` | `open -a <app> <paths>` |
 | AI agents (terminal) | Claude Code `claude`, Codex CLI `codex`, Gemini CLI `gemini`, opencode `opencode`, Aider `aider`, GitHub Copilot CLI `copilot`, Cursor CLI `cursor-agent`, Amp `amp`, Kiro CLI `kiro-cli`, Droid `droid`, Qwen Code `qwen`, Goose `goose session`, Crush `crush`, Cline CLI `cline`, Mistral Vibe `vibe`, Grok Build CLI `grok`, Antigravity CLI `agy`, Junie `junie`, Devin CLI `devin`, Warp Agent CLI `warp`, Continue CLI `cn`, Auggie `auggie`, Kimi Code CLI `kimi`, Kilo CLI `kilo` (commands checked against each project's own docs or Homebrew cask, 2026-12-13 and 2026-12-16) | new Terminal/iTerm2 window: `cd <dir> && <cmd>` |
-| AI desktop apps (experimental, off) | Claude `com.anthropic.claudefordesktop`, Codex `com.openai.codex` (now ChatGPT.app), Amp `com.ampcode.amp.macos`, Cline `bot.cline.app`, OpenCode `ai.opencode.desktop`, Factory `ai.factory.desktop`, Goose `com.electron.goose`, Mistral Vibe `ai.mistral.lechat.desktop` | `open -a <app> <dir>`; may only bring the app forward |
-| Editors | VS Code, VS Code Insiders, VSCodium, Sublime Text, Nova, BBEdit, MacVim, Emacs, TextMate, CotEditor, Neovide, VimR, Lapce, Pulsar | `open -a <app> <paths>` |
-| IDEs | Xcode `com.apple.dt.Xcode`, IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, RustRover, PhpStorm, RubyMine, DataGrip, Android Studio, RStudio, Positron | `open -a <app> <paths>` |
-| Terminals | Terminal, iTerm2, Ghostty, Warp, cmux, Kaku | `open -a <app> <dir>` |
-| | WezTerm, kitty, Alacritty, Tabby (`open`), Rio (`--working-dir`) | `open -na <app> --args …` (templates from OpenInTerminal, Tabby's and Rio's own CLI source) |
-| Git | GitHub Desktop, Fork, Tower, Sublime Merge, Sourcetree, GitKraken | `open -a <app> <dir>` (GitKraken: `--path`) |
+| AI desktop apps (off) | Codex `com.openai.codex` (now ChatGPT.app) | `open -a <app> codex://new?path=<dir>`, the app's documented link for a new chat in a folder |
+| Editors | VS Code, VS Code Insiders, VSCodium, Sublime Text, Nova, BBEdit, MacVim, Emacs, TextMate, CotEditor, VimR | `open -a <app> <paths>` |
+| IDEs | Xcode `com.apple.dt.Xcode`, IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, RustRover, PhpStorm, RubyMine, DataGrip, Android Studio, Positron | `open -a <app> <paths>` |
+| Terminals | Terminal, iTerm2, Ghostty, cmux, Kaku | `open -a <app> <dir>` |
+| | Warp | `open -a <app> warp://action/new_window?path=<dir>` (Warp's documented URI) |
+| | WezTerm, kitty, Alacritty, Tabby (`open`), Rio (`--working-dir`), Neovide (`--chdir`, listed under editors) | `open -na <app> --args …` (templates from OpenInTerminal and each app's own CLI docs or source) |
+| Git | GitHub Desktop, Fork, Tower, Sourcetree, GitKraken | `open -a <app> <dir>` (GitKraken: `--path`) |
 
 Bundle ids for Windsurf, Antigravity, Kiro, Codex and Claude were checked against Fleet's software catalog on 2026-12-12; the tools added on 2026-12-16 were checked against their Homebrew casks.
 
-Left out on purpose: discontinued tools (Fleet, DataSpell, Writerside, Hyper, Contour), OpenHands CLI (no longer maintained), and apps whose bundle id or folder-opening behaviour couldn't be confirmed (Wave, CodeEdit, Eclipse, PearAI, SmartGit, GitButler, Gitfox). Any of them can be added as a custom tool in Settings. Detection also falls back to the app's file name, so a wrong bundle id degrades gracefully.
+Reviewed 2026-12-16: every bundle id was matched against the app's Homebrew cask, its own source or an Apple crash report (Xcode); every command against its npm, PyPI or Homebrew package or its source (Goose); and every folder-opening method against the app's own docs, its source or OpenInTerminal. `<dir>` in a URL is percent-encoded (`{dirQuery}`).
+
+Left out on purpose: discontinued tools (Fleet, DataSpell, Writerside, Hyper, Contour); OpenHands CLI (no longer maintained); apps with no documented way to open a folder from outside the app (the Claude, Amp, Cline, OpenCode, Factory, Goose and Mistral Vibe desktop apps, JetBrains Air, Delta, Lapce, Pulsar, RStudio, Sublime Merge); and apps whose bundle id couldn't be confirmed (Wave, CodeEdit, Eclipse, PearAI, SmartGit, GitButler, Gitfox). Any of them can still be added as a custom tool in Settings.
 
 ## 5. Making the list configurable
 
@@ -163,7 +166,7 @@ The first build ran on GitHub Actions (`macos-15`, Xcode 16.4): no compile error
 
 ## 9. Known gaps and next steps
 
-- Ghostty, Warp and WezTerm are supported as terminals, but agents only run in Terminal or iTerm2.
+- Ghostty, Warp, WezTerm and the other terminals open a window in the folder, but agents only run in Terminal or iTerm2.
 - No icon assets yet (uses SF Symbols and each tool's own app icon). The toolbar app shows a generic icon in the Finder toolbar until it gets one.
 - No localization, keyboard shortcuts or login item.
 - Decide the license for this project; THIRD_PARTY.md carries the MIT notices for the two references.

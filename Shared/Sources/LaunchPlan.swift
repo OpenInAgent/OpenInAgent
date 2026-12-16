@@ -56,7 +56,9 @@ public enum LaunchPlan {
         }
     }
 
-    /// Replaces `{app}`, `{dir}` and `{paths}` in an argument template.
+    /// Replaces `{app}`, `{dir}`, `{dirQuery}` and `{paths}` in an argument template.
+    /// `{dirQuery}` is the folder percent-encoded for a URL query value, for apps
+    /// that open a folder through their own URL scheme (e.g. `warp://…?path=`).
     public static func expand(_ template: [String], app: String, dir: String, paths: [String]) -> [String] {
         var out: [String] = []
         for token in template {
@@ -67,10 +69,19 @@ public enum LaunchPlan {
             out.append(substitute(token, values: [
                 "{app}": app,
                 "{dir}": dir,
+                "{dirQuery}": queryEncoded(dir),
                 "{paths}": paths.first ?? dir,
             ]))
         }
         return out
+    }
+
+    /// Percent-encodes everything except letters, digits, `-._~` and `/`, so a
+    /// path with spaces, `&`, `#`, `?`, `+` or `=` stays one query value.
+    static func queryEncoded(_ value: String) -> String {
+        var allowed = CharacterSet()
+        allowed.insert(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~/")
+        return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
     }
 
     /// Single left-to-right pass, so text inside a substituted path is never
