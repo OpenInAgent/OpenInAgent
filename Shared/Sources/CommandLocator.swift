@@ -106,6 +106,7 @@ public enum CommandLocator {
             "/bin",
             "\(home)/.local/bin",
             "\(home)/.claude/local",
+            "\(home)/.opencode/bin",
             "\(home)/.npm-global/bin",
             "\(home)/.bun/bin",
             "\(home)/.volta/bin",

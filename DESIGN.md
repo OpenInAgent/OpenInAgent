@@ -1,6 +1,6 @@
 # OpenInAgent design
 
-OpenInAgent adds "Open in <tool>" to Finder so the folder you are looking at opens in a coding tool: an AI editor (Cursor, Windsurf, Zed, Antigravity, Kiro and others), an AI agent in the terminal (Claude Code, Codex CLI, Gemini CLI, Copilot CLI, Cursor CLI, Grok Build CLI and others), a classic editor or IDE (VS Code, Xcode, JetBrains), a terminal, or a Git client.
+OpenInAgent adds "Open in <tool>" to Finder so the folder you are looking at opens in a coding tool: an AI editor (Cursor, Windsurf, Zed, Antigravity IDE, Kiro and others), an AI agent in the terminal (Claude Code, Codex CLI, Gemini CLI, Copilot CLI, Cursor CLI, Grok Build CLI and others), a classic editor or IDE (VS Code, Xcode, JetBrains), a terminal, or a Git client.
 
 Status: skeleton written on Linux on 2026-12-12 and reviewed the same day (section 8). **It has not been compiled or run.** Expect a round of small fixes in Xcode on first build.
 
@@ -80,12 +80,12 @@ The runner was tested on Linux with stubbed `open`/`osascript`: a folder named `
 
 ## 4. Supported tools (built-in catalog)
 
-On by default when installed: Cursor, Windsurf, Zed, Antigravity, Kiro, Trae, Claude Code, Codex CLI, VS Code, Xcode, Terminal, iTerm2, Ghostty. Everything else can be switched on in Settings.
+On by default when installed: Cursor, Windsurf, Zed, Antigravity IDE, Kiro, Claude Code, Codex CLI, VS Code, Xcode, Terminal, iTerm2, Ghostty. Everything else can be switched on in Settings.
 
 | Group | Tools | How it opens |
 | --- | --- | --- |
-| AI editors | Cursor `com.todesktop.230313mzl4w4u92` (now Grok Build.app), Windsurf `com.exafunction.windsurf` (now Devin.app), Zed `dev.zed.Zed`, Antigravity `com.google.antigravity-ide` / `com.google.antigravity`, Kiro `dev.kiro.desktop`, Trae `com.trae.app`, Trae CN `cn.trae.app`, Qoder `com.qoder.app`, CodeBuddy `com.tencent.codebuddy`, Void `com.voideditor.Void` | `open -a <app> <paths>` |
-| AI agents (terminal) | Claude Code `claude`, Codex CLI `codex`, Gemini CLI `gemini`, opencode `opencode`, Aider `aider`, GitHub Copilot CLI `copilot`, Cursor CLI `cursor-agent`, Amp `amp`, Kiro CLI `kiro-cli`, Droid `droid`, Qwen Code `qwen`, Goose `goose session`, Crush `crush`, Cline CLI `cline`, Mistral Vibe `vibe`, Grok Build CLI `grok`, Antigravity CLI `agy`, Junie `junie`, Devin CLI `devin`, Warp Agent CLI `warp`, Continue CLI `cn`, Auggie `auggie`, Kimi Code CLI `kimi`, Kilo CLI `kilo` (commands checked against each project's own docs or Homebrew cask, 2026-12-13 and 2026-12-16) | new Terminal/iTerm2 window: `cd <dir> && <cmd>` |
+| AI editors | Cursor `com.todesktop.230313mzl4w4u92` (now Grok Build.app), Windsurf `com.exafunction.windsurf` (now Devin.app), Zed `dev.zed.Zed`, Antigravity IDE `com.google.antigravity-ide`, Kiro `dev.kiro.desktop`, Void `com.voideditor.Void` | `open -a <app> <paths>` |
+| AI agents (terminal) | Claude Code `claude`, Codex CLI `codex`, Gemini CLI `gemini`, opencode `opencode`, Aider `aider`, GitHub Copilot CLI `copilot`, Cursor CLI `cursor-agent`, Amp `amp`, Kiro CLI `kiro-cli`, Droid `droid`, Goose `goose session`, Crush `crush`, Cline CLI `cline`, Mistral Vibe `vibe`, Grok Build CLI `grok`, Antigravity CLI `agy`, Junie `junie`, Devin CLI `devin`, Warp Agent CLI `warp`, Continue CLI `cn`, Auggie `auggie`, Kilo CLI `kilo` (commands checked against each project's own docs or Homebrew cask, 2026-12-13 and 2026-12-16) | new Terminal/iTerm2 window: `cd <dir> && <cmd>` |
 | AI desktop apps (off) | Codex `com.openai.codex` (now ChatGPT.app) | `open -a <app> codex://new?path=<dir>`, the app's documented link for a new chat in a folder |
 | Editors | VS Code, VS Code Insiders, VSCodium, Sublime Text, Nova, BBEdit, MacVim, Emacs, TextMate, CotEditor, VimR | `open -a <app> <paths>` |
 | IDEs | Xcode `com.apple.dt.Xcode`, IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, RustRover, PhpStorm, RubyMine, DataGrip, Android Studio, Positron | `open -a <app> <paths>` |
@@ -98,7 +98,11 @@ Bundle ids for Windsurf, Antigravity, Kiro, Codex and Claude were checked agains
 
 Reviewed 2026-12-16: every bundle id was matched against the app's Homebrew cask, its own source or an Apple crash report (Xcode); every command against its npm, PyPI or Homebrew package or its source (Goose); and every folder-opening method against the app's own docs, its source or OpenInTerminal. `<dir>` in a URL is percent-encoded (`{dirQuery}`).
 
-Left out on purpose: discontinued tools (Fleet, DataSpell, Writerside, Hyper, Contour); OpenHands CLI (no longer maintained); apps with no documented way to open a folder from outside the app (the Claude, Amp, Cline, OpenCode, Factory, Goose and Mistral Vibe desktop apps, JetBrains Air, Delta, Lapce, Pulsar, RStudio, Sublime Merge); and apps whose bundle id couldn't be confirmed (Wave, CodeEdit, Eclipse, PearAI, SmartGit, GitButler, Gitfox). Any of them can still be added as a custom tool in Settings.
+Checked again 2026-12-21: all 76 entries were compared with the current Homebrew cask and formula data, and the tools installed on the test Mac (Cursor, Codex, Xcode, Terminal, Claude Code, Codex CLI, opencode, Cursor CLI, Grok Build CLI, Antigravity CLI) were opened through the runner script on a folder with a space and `&` in its name. One entry was wrong: Antigravity 2 (`Antigravity.app`, `com.google.antigravity`) only comes to the front when handed a folder, so the Antigravity entry now matches the IDE (`Antigravity IDE.app`) alone. Added: the IntelliJ IDEA OSS and PyCharm OSS app names, and `~/.opencode/bin` in the agent search folders.
+
+Removed 2026-12-21 at the owner's request: the tools from China-based companies (Trae, Trae CN, Qoder, CodeBuddy, Qwen Code, Kimi Code CLI), leaving 70 built-in tools. They can still be added as custom tools.
+
+Left out on purpose: discontinued tools (Fleet, DataSpell, Writerside, Hyper, Contour); OpenHands CLI (no longer maintained); apps with no documented way to open a folder from outside the app (the Claude, Amp, Cline, OpenCode, Factory, Goose and Mistral Vibe desktop apps, Antigravity 2, JetBrains Air, Delta, Lapce, Pulsar, RStudio, Sublime Merge); and apps whose bundle id couldn't be confirmed (Wave, CodeEdit, Eclipse, PearAI, SmartGit, GitButler, Gitfox). Any of them can still be added as a custom tool in Settings.
 
 ## 5. Making the list configurable
 
@@ -112,7 +116,7 @@ The Finder menu, the extension's toolbar menu and the toolbar app's ⌥-click me
 
 - **Apps**: the host app's scan finds each app by bundle id, then by name in the usual folders, and saves the paths (`resolvedAppPaths`). The extension falls back to a bundle-id lookup.
 - **Terminal agents** (added 2026-12-12): the host app checks each `.cli` tool's program and saves the result as `commandScan` (tool id → full path, or `""` when not found). Both menus hide an agent whose entry is `""`. Code: `Shared/Sources/CommandLocator.swift`.
-  - Where it looks: the user's login shell PATH first, then common folders (Homebrew, `~/.local/bin`, `~/.claude/local`, npm-global, bun, volta, deno, cargo, go, pnpm, yarn, mise and asdf shims, nix). A GUI app only gets launchd's short PATH, so the shell is the only reliable source for nvm, fnm and similar.
+  - Where it looks: the user's login shell PATH first, then common folders (Homebrew, `~/.local/bin`, `~/.claude/local`, `~/.opencode/bin`, npm-global, bun, volta, deno, cargo, go, pnpm, yarn, mise and asdf shims, nix). A GUI app only gets launchd's short PATH, so the shell is the only reliable source for nvm, fnm and similar.
   - How it reads the PATH: it starts the shell from the user database (`pw_shell`) as `-i -l -c` (interactive too, because nvm and mise usually live in `.zshrc`) with no input and `TERM=dumb`, and asks it to print `$PATH` between markers so greetings and prompt themes don't confuse it. After 4 seconds it gives up and tries `-l -c`. If both fail it uses the common folders alone.
   - The program is taken from the command's first word, skipping `NAME=value` settings and `env` (`DEBUG=1 claude` → `claude`). A path such as `~/bin/agent` is checked as is.
   - When: on launch and every time the settings window comes forward. The file checks are cheap and run every time; the shell PATH is reread when it is more than a minute old, or right away with **Check for Agents Again**. The result is saved only after the shell PATH read has finished, so an agent that only the shell PATH finds is never hidden by an early, partial check. On the first launch, the default-on agents are picked after that read, too.
@@ -167,6 +171,6 @@ The first build ran on GitHub Actions (`macos-15`, Xcode 16.4): no compile error
 ## 9. Known gaps and next steps
 
 - Ghostty, Warp, WezTerm and the other terminals open a window in the folder, but agents only run in Terminal or iTerm2.
-- No icon assets yet (uses SF Symbols and each tool's own app icon). The toolbar app shows a generic icon in the Finder toolbar until it gets one.
+- The host app has an icon (`App/Assets.xcassets`, drawn in `scripts/AppIcon.svg`); menus use SF Symbols and each tool's own app icon. The toolbar app has no icon yet and shows a generic one in the Finder toolbar until it gets one.
 - No localization, keyboard shortcuts or login item.
 - Decide the license for this project; THIRD_PARTY.md carries the MIT notices for the two references.
