@@ -1,6 +1,6 @@
 # OpenInAgent
 
-Open the current Finder folder in your coding tools: AI editors (Cursor, Windsurf, Zed, Antigravity IDE, Kiro, Void), AI agents in the terminal (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Cursor CLI, Grok Build CLI and 16 more), the Codex app, editors and IDEs (VS Code, Xcode, JetBrains, Vim, Emacs and more), 11 terminals and 5 Git clients. The full list is in [DESIGN.md](DESIGN.md#4-supported-tools-built-in-catalog).
+Open the current Finder folder in your coding tools: AI editors (Cursor, Windsurf, Zed, Antigravity IDE, Kiro, Void, Delta), AI agents in the terminal (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, Cursor CLI, Grok Build CLI and 16 more), AI desktop apps (Claude, Codex, OpenCode, Goose, Nimbalyst), editors and IDEs (VS Code, Xcode, JetBrains, Eclipse, Vim, Emacs and more), 11 terminals and 8 Git clients. The full list is in [DESIGN.md](DESIGN.md#4-supported-tools-built-in-catalog).
 
 Three ways to use it:
 

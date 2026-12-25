@@ -152,7 +152,8 @@ final class FinderSync: FIFinderSync {
             NSLog("OpenInAgent: runner failed for \(entry.tool.id): \(error.localizedDescription)")
             // Fallback for plain apps if the helper script is missing. This can
             // fail in the sandbox for some apps/paths, which is why it is only a fallback.
-            if entry.tool.kind == .app, entry.tool.openArgs == nil, let appURL = entry.appURL {
+            if entry.tool.kind == .app, entry.tool.openArgs == nil, entry.tool.helper == nil,
+               let appURL = entry.appURL {
                 let files = entry.tool.acceptsFiles ? urls : urls.prefix(1).map(LaunchPlan.folder(for:))
                 DispatchQueue.main.async {
                     NSWorkspace.shared.open(files,

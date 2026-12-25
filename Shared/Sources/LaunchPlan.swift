@@ -45,6 +45,12 @@ public enum LaunchPlan {
         switch tool.kind {
         case .app:
             guard let appURL else { return nil }
+            if tool.helper != nil {
+                // Helper tools always get the folder; the runner starts them in it.
+                guard let helper = tool.safeHelperPath else { return nil }
+                let args = expand(tool.helperArgs ?? ["{dir}"], app: appURL.path, dir: dir, paths: [dir])
+                return ["run-helper", appURL.path, helper, dir] + args
+            }
             let paths = tool.acceptsFiles ? targets.map(\.path) : [dir]
             let expanded = expand(tool.effectiveOpenArgs, app: appURL.path, dir: dir, paths: paths)
             return ["open"] + expanded

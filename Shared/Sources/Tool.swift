@@ -55,6 +55,15 @@ public struct Tool: Codable, Identifiable, Hashable {
     /// When nil, a default is used: `-a {app} {paths}` or `-a {app} {dir}`.
     public var openArgs: [String]?
 
+    /// A command-line helper inside the located .app bundle, as a path relative
+    /// to the bundle (e.g. `Contents/SharedSupport/bin/smerge`), for apps that
+    /// only open a folder through their own command-line tool. When set, the
+    /// runner starts the helper in the folder instead of calling `open`.
+    /// Comes only from the catalog, never from a file name.
+    public var helper: String?
+    /// Arguments for `helper` (placeholders as in `openArgs`). Default `{dir}`.
+    public var helperArgs: [String]?
+
     /// Shell command for `.cli` tools, e.g. `claude`. Runs after `cd <folder>`.
     /// Comes only from the catalog or the user's own settings, never from a path.
     public var command: String?
@@ -73,6 +82,8 @@ public struct Tool: Codable, Identifiable, Hashable {
                 bundleIDs: [String] = [],
                 appNames: [String] = [],
                 openArgs: [String]? = nil,
+                helper: String? = nil,
+                helperArgs: [String]? = nil,
                 command: String? = nil,
                 acceptsFiles: Bool = true,
                 defaultEnabled: Bool = false,
@@ -84,6 +95,8 @@ public struct Tool: Codable, Identifiable, Hashable {
         self.bundleIDs = bundleIDs
         self.appNames = appNames
         self.openArgs = openArgs
+        self.helper = helper
+        self.helperArgs = helperArgs
         self.command = command
         self.acceptsFiles = acceptsFiles
         self.defaultEnabled = defaultEnabled
@@ -92,7 +105,7 @@ public struct Tool: Codable, Identifiable, Hashable {
 
     // Lenient decoding so tools.json entries can leave optional keys out.
     private enum CodingKeys: String, CodingKey {
-        case id, name, kind, category, bundleIDs, appNames, openArgs, command,
+        case id, name, kind, category, bundleIDs, appNames, openArgs, helper, helperArgs, command,
              acceptsFiles, defaultEnabled, note
     }
 
@@ -106,6 +119,8 @@ public struct Tool: Codable, Identifiable, Hashable {
         bundleIDs = try c.decodeIfPresent([String].self, forKey: .bundleIDs) ?? []
         appNames = try c.decodeIfPresent([String].self, forKey: .appNames) ?? []
         openArgs = try c.decodeIfPresent([String].self, forKey: .openArgs)
+        helper = try c.decodeIfPresent(String.self, forKey: .helper)
+        helperArgs = try c.decodeIfPresent([String].self, forKey: .helperArgs)
         command = try c.decodeIfPresent(String.self, forKey: .command)
         acceptsFiles = try c.decodeIfPresent(Bool.self, forKey: .acceptsFiles) ?? (decodedKind == .app)
         defaultEnabled = try c.decodeIfPresent(Bool.self, forKey: .defaultEnabled) ?? false
@@ -116,6 +131,15 @@ public struct Tool: Codable, Identifiable, Hashable {
     public var effectiveOpenArgs: [String] {
         if let openArgs, !openArgs.isEmpty { return openArgs }
         return acceptsFiles ? ["-a", "{app}", "{paths}"] : ["-a", "{app}", "{dir}"]
+    }
+
+    /// `helper`, if it is a safe path inside a bundle: relative, no `..`,
+    /// no empty or `.` parts. The runner checks this again.
+    public var safeHelperPath: String? {
+        guard let helper, !helper.isEmpty, !helper.hasPrefix("/") else { return nil }
+        let parts = helper.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }) else { return nil }
+        return helper
     }
 
     /// The program `command` runs, used to look for it on disk: the first

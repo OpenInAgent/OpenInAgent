@@ -13,6 +13,7 @@
 # Usage:
 #   openinagent-runner.sh open <args for /usr/bin/open...>
 #   openinagent-runner.sh run-in-terminal <terminal|iterm> <folder> <command>
+#   openinagent-runner.sh run-helper <app bundle> <helper path inside it> <folder> [args...]
 #
 # <command> comes from the tool catalog or the user's own settings
 # (e.g. "claude", "codex"), never from a file name.
@@ -25,6 +26,41 @@ if [[ $# -gt 0 ]]; then shift; fi
 case "$mode" in
   open)
     exec /usr/bin/open "$@"
+    ;;
+
+  run-helper)
+    # Starts a command-line tool that ships inside an app bundle (e.g. Sublime
+    # Merge's Contents/SharedSupport/bin/smerge) in the folder, detached.
+    if [[ $# -lt 3 ]]; then
+      echo "usage: $0 run-helper <app> <helper> <folder> [args...]" >&2
+      exit 64
+    fi
+    app="$1"; helper="$2"; folder="$3"; shift 3
+    if [[ "$app" != /* || "$app" != *.app || ! -d "$app" ]]; then
+      echo "not an app bundle: $app" >&2
+      exit 66
+    fi
+    # Relative, inside the bundle: no leading slash, no empty, . or .. parts.
+    if [[ -z "$helper" || "$helper" == /* || "/$helper/" == *"/../"* || "/$helper/" == *"/./"* || "/$helper/" == *"//"* ]]; then
+      echo "bad helper path: $helper" >&2
+      exit 64
+    fi
+    exe="$app/$helper"
+    real_app="$(cd -P -- "$app" && pwd)"
+    real_dir="$(cd -P -- "$(dirname -- "$exe")" 2>/dev/null && pwd)" || { echo "helper not found: $exe" >&2; exit 66; }
+    if [[ "$real_dir/" != "$real_app/"* || ! -f "$exe" || ! -x "$exe" ]]; then
+      echo "helper not found in the app: $exe" >&2
+      exit 66
+    fi
+    if [[ -f "$folder" ]]; then folder="$(dirname -- "$folder")"; fi
+    if [[ "$folder" != /* || ! -d "$folder" ]]; then
+      echo "not an absolute folder path: $folder" >&2
+      exit 66
+    fi
+    cd -- "$folder"
+    # Detach, so a helper that stays running (or starts the app) doesn't hold the caller.
+    nohup "$exe" "$@" </dev/null >/dev/null 2>&1 &
+    exit 0
     ;;
 
   run-in-terminal)
@@ -92,7 +128,7 @@ case "$mode" in
     ;;
 
   *)
-    echo "usage: $0 open <args...> | run-in-terminal <terminal|iterm> <folder> <command>" >&2
+    echo "usage: $0 open <args...> | run-in-terminal <terminal|iterm> <folder> <command> | run-helper <app> <helper> <folder> [args...]" >&2
     exit 64
     ;;
 esac

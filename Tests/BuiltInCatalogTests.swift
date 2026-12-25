@@ -31,7 +31,12 @@ final class BuiltInCatalogTests: XCTestCase {
             case .app:
                 XCTAssertFalse(tool.bundleIDs.isEmpty && tool.appNames.isEmpty, "\(tool.id) has no bundle id or app name")
                 XCTAssertNil(tool.command, "\(tool.id) is an app with a command")
-                XCTAssertTrue(tool.effectiveOpenArgs.contains { $0.contains("{app}") }, "\(tool.id) never opens {app}")
+                if tool.helper != nil {
+                    XCTAssertNotNil(tool.safeHelperPath, "\(tool.id) helper must be a plain path inside the bundle")
+                    XCTAssertNil(tool.openArgs, "\(tool.id) has both a helper and open arguments")
+                } else {
+                    XCTAssertTrue(tool.effectiveOpenArgs.contains { $0.contains("{app}") }, "\(tool.id) never opens {app}")
+                }
             case .cli:
                 let exe = try XCTUnwrap(tool.commandExecutable, "\(tool.id) has no command")
                 XCTAssertFalse(exe.contains("/"), "\(tool.id) command should be a bare program name")
@@ -40,7 +45,7 @@ final class BuiltInCatalogTests: XCTestCase {
     }
 
     func testTerminalsAndAgentAppsGetTheFolderOnly() throws {
-        for tool in try loadTools() where [.terminal, .agentApp, .git].contains(tool.category) {
+        for tool in try loadTools() where [.terminal, .agentApp, .git].contains(tool.category) || tool.helper != nil {
             XCTAssertFalse(tool.acceptsFiles, "\(tool.id) should get the folder, not files")
         }
     }

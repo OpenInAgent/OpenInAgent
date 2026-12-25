@@ -85,14 +85,22 @@ On by default when installed: Cursor, Windsurf, Zed, Antigravity IDE, Kiro, Clau
 | Group | Tools | How it opens |
 | --- | --- | --- |
 | AI editors | Cursor `com.todesktop.230313mzl4w4u92` (now Grok Build.app), Windsurf `com.exafunction.windsurf` (now Devin.app), Zed `dev.zed.Zed`, Antigravity IDE `com.google.antigravity-ide`, Kiro `dev.kiro.desktop`, Void `com.voideditor.Void` | `open -a <app> <paths>` |
+| | Delta `com.zed-industries.delta` | its bundled `Contents/MacOS/delta open .`, run in the folder (Delta CLI docs) |
 | AI agents (terminal) | Claude Code `claude`, Codex CLI `codex`, Gemini CLI `gemini`, opencode `opencode`, Aider `aider`, GitHub Copilot CLI `copilot`, Cursor CLI `cursor-agent`, Amp `amp`, Kiro CLI `kiro-cli`, Droid `droid`, Goose `goose session`, Crush `crush`, Cline CLI `cline`, Mistral Vibe `vibe`, Grok Build CLI `grok`, Antigravity CLI `agy`, Junie `junie`, Devin CLI `devin`, Warp Agent CLI `warp`, Continue CLI `cn`, Auggie `auggie`, Kilo CLI `kilo` (commands checked against each project's own docs or Homebrew cask, 2026-12-13 and 2026-12-16) | new Terminal/iTerm2 window: `cd <dir> && <cmd>` |
-| AI desktop apps (off) | Codex `com.openai.codex` (now ChatGPT.app) | `open -a <app> codex://new?path=<dir>`, the app's documented link for a new chat in a folder |
-| Editors | VS Code, VS Code Insiders, VSCodium, Sublime Text, Nova, BBEdit, MacVim, Emacs, TextMate, CotEditor, VimR | `open -a <app> <paths>` |
+| AI desktop apps (off) | Codex `com.openai.codex` (now ChatGPT.app) | `open -a <app> codex://new?path=<dir>` (documented link for a new chat in a folder) |
+| | Claude `com.anthropic.claudefordesktop` | `open -a <app> claude://code/new?folder=<dir>` (documented; Claude asks to confirm the folder) |
+| | OpenCode Desktop `ai.opencode.desktop` | `open -a <app> opencode://open-project?directory=<dir>` (from its source; asks to confirm) |
+| | Goose `com.electron.goose`, Nimbalyst `com.nimbalyst.electron` | `open -a <app> <dir>` (both declare folders as documents and handle them in their source; Goose may drop the folder if it wasn't running) |
+| Editors | VS Code, VS Code Insiders, VSCodium, Sublime Text, Nova, BBEdit, MacVim, Emacs, TextMate, CotEditor, VimR, CodeEdit `app.codeedit.CodeEdit`, Pulsar `dev.pulsar-edit.pulsar` | `open -a <app> <paths>` |
+| | Lapce `io.lapce` | its bundled `Contents/MacOS/lapce <dir>` (Lapce ignores folders handed to it by `open`) |
 | IDEs | Xcode `com.apple.dt.Xcode`, IntelliJ IDEA, PyCharm, WebStorm, GoLand, CLion, Rider, RustRover, PhpStorm, RubyMine, DataGrip, Android Studio, Positron | `open -a <app> <paths>` |
+| | Eclipse (`org.eclipse.platform.ide`, `org.eclipse.sdk.ide`, `epp.package.*`) | `open -a <app> <dir>`, which imports the folder as a project (Eclipse 4.12 notes) |
 | Terminals | Terminal, iTerm2, Ghostty, cmux, Kaku | `open -a <app> <dir>` |
 | | Warp | `open -a <app> warp://action/new_window?path=<dir>` (Warp's documented URI) |
 | | WezTerm, kitty, Alacritty, Tabby (`open`), Rio (`--working-dir`), Neovide (`--chdir`, listed under editors) | `open -na <app> --args …` (templates from OpenInTerminal and each app's own CLI docs or source) |
 | Git | GitHub Desktop, Fork, Tower, Sourcetree, GitKraken | `open -a <app> <dir>` (GitKraken: `--path`) |
+| | GitButler `com.gitbutler.app` | `open -a <app> but://open?path=<dir>` (from its source; adds the folder if new) |
+| | Sublime Merge `com.sublimemerge`, SmartGit `com.syntevo.smartgit` | bundled `Contents/SharedSupport/bin/smerge <dir>` and `Contents/MacOS/SmartGit --open <dir>` (each app's command-line docs) |
 
 Bundle ids for Windsurf, Antigravity, Kiro, Codex and Claude were checked against Fleet's software catalog on 2026-12-12; the tools added on 2026-12-16 were checked against their Homebrew casks.
 
@@ -102,11 +110,14 @@ Checked again 2026-12-21: all 76 entries were compared with the current Homebrew
 
 Removed 2026-12-21 at the owner's request: the tools from China-based companies (Trae, Trae CN, Qoder, CodeBuddy, Qwen Code, Kimi Code CLI), leaving 70 built-in tools. They can still be added as custom tools.
 
-Left out on purpose: discontinued tools (Fleet, DataSpell, Writerside, Hyper, Contour); OpenHands CLI (no longer maintained); apps with no documented way to open a folder from outside the app (the Claude, Amp, Cline, OpenCode, Factory, Goose and Mistral Vibe desktop apps, Antigravity 2, JetBrains Air, Delta, Lapce, Pulsar, RStudio, Sublime Merge); and apps whose bundle id couldn't be confirmed (Wave, CodeEdit, Eclipse, PearAI, SmartGit, GitButler, Gitfox). Any of them can still be added as a custom tool in Settings.
+Added 2026-12-25 ("full support for apps"): every left-out app was checked again for a way to open a given folder from outside the app: declared document types and URL schemes, source code, documented links and bundled command-line tools. Added: Claude, OpenCode Desktop, Goose and Nimbalyst (AI desktop apps), Delta, CodeEdit, Lapce, Pulsar, Eclipse, GitButler, Sublime Merge and SmartGit. Apps that only open a folder through a tool inside their bundle use the new `helper` route (below).
+
+Left out on purpose: discontinued tools (Fleet, DataSpell, Writerside, Hyper, Contour); OpenHands CLI (no longer maintained); apps with no way to open a given folder from outside the app, so OpenInAgent could only bring them to the front: the Amp, Cline, Factory and Mistral Vibe desktop apps, Antigravity 2 (its `antigravity://open` link takes only a prompt), JetBrains Air, RStudio (only `.Rproj` files open a project), Wave, the GitHub Copilot app (its links take only `OWNER/REPO`), Sculptor, T3 Code, Emdash and Augment Intent; Conductor (its link only selects a repo already added in the app); Gitfox (its bundled tool works only after it is turned on in Gitfox's settings, not confirmed). Any of them can still be added as a custom tool in Settings.
 
 ## 5. Making the list configurable
 
-- **Catalog**: `Shared/Resources/tools.json`. Each entry has `id`, `name`, `kind` (`app` or `cli`), `category`, `bundleIDs`, `appNames`, optional `openArgs` template (`{app}`, `{dir}`, `{paths}`), `command` for CLI tools, `acceptsFiles`, `defaultEnabled`, `note`. Adding a tool is a JSON edit.
+- **Catalog**: `Shared/Resources/tools.json`. Each entry has `id`, `name`, `kind` (`app` or `cli`), `category`, `bundleIDs`, `appNames`, optional `openArgs` template (`{app}`, `{dir}`, `{dirQuery}` for a percent-encoded folder in a URL, `{paths}`), optional `helper` (a command-line tool inside the app bundle, as a relative path) with `helperArgs` (default `{dir}`), `command` for CLI tools, `acceptsFiles`, `defaultEnabled`, `note`. Adding a tool is a JSON edit.
+- **Helper route**: for a tool with `helper`, `LaunchPlan` returns `run-helper <app> <helper> <folder> <args…>`. The runner checks that the app is an absolute `.app` folder, that the helper path is relative with no `.`, `..` or empty parts, and that it resolves inside the bundle to an executable file, then starts it detached with the folder as its working directory.
 - **User settings** (App Group): enabled tools in menu order, default tool for the toolbar button, terminal for agents (Terminal or iTerm2), submenu on/off.
 - **Custom tools**: "Add App…" (any .app) and "Add Terminal Command…" (e.g. `claude --continue`). A custom tool with a built-in id overrides it, so a user can fix a bundle id without rebuilding.
 

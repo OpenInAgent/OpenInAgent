@@ -103,4 +103,39 @@ final class LaunchPlanTests: XCTestCase {
         XCTAssertEqual(comps.queryItems?.first?.value.map { URL(fileURLWithPath: $0).standardizedFileURL.path },
                        folder.standardizedFileURL.path)
     }
+
+    func testHelperToolRunsInsideTheBundleInTheFolder() throws {
+        let folder = try makeFolder("repo one")
+        let file = try makeFile("a.txt", in: folder)
+        let tool = Tool(id: "sublime-merge", name: "Sublime Merge", kind: .app, category: .git,
+                        helper: "Contents/SharedSupport/bin/smerge", acceptsFiles: false)
+        let app = URL(fileURLWithPath: "/Applications/Sublime Merge.app")
+        let args = LaunchPlan.runnerArguments(tool: tool, appURL: app, targets: [file], terminalHost: .terminal)
+        XCTAssertEqual(args, ["run-helper", app.path, "Contents/SharedSupport/bin/smerge", folder.path, folder.path])
+    }
+
+    func testHelperArgsAreExpanded() throws {
+        let folder = try makeFolder("proj")
+        let tool = Tool(id: "delta", name: "Delta", kind: .app, category: .agentIDE,
+                        helper: "Contents/MacOS/delta", helperArgs: ["open", "."], acceptsFiles: false)
+        let app = URL(fileURLWithPath: "/Applications/Delta.app")
+        let args = LaunchPlan.runnerArguments(tool: tool, appURL: app, targets: [folder], terminalHost: .terminal)
+        XCTAssertEqual(args, ["run-helper", app.path, "Contents/MacOS/delta", folder.path, "open", "."])
+    }
+
+    func testUnsafeHelperPathsAreRefused() throws {
+        let folder = try makeFolder("proj")
+        let app = URL(fileURLWithPath: "/Applications/X.app")
+        for bad in ["/bin/sh", "../x", "Contents/../../x", "Contents//bin", "Contents/./x", ""] {
+            let tool = Tool(id: "x", name: "X", kind: .app, category: .custom, helper: bad)
+            XCTAssertNil(LaunchPlan.runnerArguments(tool: tool, appURL: app, targets: [folder], terminalHost: .terminal), bad)
+        }
+    }
+
+    func testHelperDecodesFromJSON() throws {
+        let json = #"{"id":"t","name":"T","kind":"app","helper":"Contents/MacOS/t","helperArgs":["--open","{dir}"]}"#.data(using: .utf8)!
+        let tool = try JSONDecoder().decode(Tool.self, from: json)
+        XCTAssertEqual(tool.helper, "Contents/MacOS/t")
+        XCTAssertEqual(tool.helperArgs, ["--open", "{dir}"])
+    }
 }
