@@ -3,7 +3,7 @@ OpenInAgent 0.1.1 fixes the Finder menu ignoring the choices you make in the app
 **What changed**
 - The tools you turn on, their order, the terminal for agents and the submenu setting now reach the Finder menu and the one-click toolbar button, also in this unsigned build. Before, Finder always showed the built-in defaults.
 - Choices you made in 0.1.0 carry over: open OpenInAgent once after updating.
-- Terminal agents that aren't installed are now hidden in the Finder menu too, and apps installed in ~/Applications are found there, because Finder now sees the app's last check.
+- Terminal agents that aren't installed are now hidden in the Finder menu too, because Finder now sees the app's last check for them.
 
 Everything from 0.1.0 is still here: 82 built-in tools, among them 22 terminal coding agents and AI desktop apps (Claude, Codex, OpenCode, Goose, Nimbalyst) that open the folder itself. The full list is in [DESIGN.md](https://github.com/OpenInAgent/OpenInAgent/blob/main/DESIGN.md#4-supported-tools-built-in-catalog).
 
