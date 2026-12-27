@@ -37,5 +37,9 @@
 	</dict>
 	<key>OpenInAgentAppGroup</key>
 	<string>$(OPENINAGENT_APP_GROUP)</string>
+	<key>OpenInAgentExtensionID</key>
+	<string>$(BUNDLE_ID_PREFIX).FinderExtension</string>
+	<key>OpenInAgentSettingsRole</key>
+	<string>reader</string>
 </dict>
 </plist>

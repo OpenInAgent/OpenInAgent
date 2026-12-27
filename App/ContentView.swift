@@ -48,8 +48,8 @@ struct ContentView: View {
                       badText: model.scriptStatus) {
                 Button("Reinstall") { model.installScript() }
             }
-            if !model.appGroupConfigured {
-                Label("App Group is not set up, so Finder cannot see these settings. Set DEVELOPMENT_TEAM in project.yml and rebuild.",
+            if !model.settingsShared {
+                Label("Finder can't see these settings: OpenInAgent couldn't save them where the Finder extension reads them. Click Reinstall, or reopen the app.",
                       systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
             }

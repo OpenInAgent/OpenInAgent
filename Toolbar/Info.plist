@@ -28,5 +28,9 @@
 	<string>Open in Agent asks Finder which folder is open, and asks Terminal or iTerm2 to open a window there.</string>
 	<key>OpenInAgentAppGroup</key>
 	<string>$(OPENINAGENT_APP_GROUP)</string>
+	<key>OpenInAgentExtensionID</key>
+	<string>$(BUNDLE_ID_PREFIX).FinderExtension</string>
+	<key>OpenInAgentSettingsRole</key>
+	<string>reader</string>
 </dict>
 </plist>

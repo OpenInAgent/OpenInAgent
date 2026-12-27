@@ -39,7 +39,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var scriptOK = false
     @Published var lastError: String?
 
-    var appGroupConfigured: Bool { settings.appGroupID != nil }
+    /// False only when the settings could not be saved where Finder reads them.
+    var settingsShared: Bool { settings.isShared }
 
     /// Folders from the user's login shell PATH, read in the background
     /// (starting a shell can take a second or two). nil until read, or if
@@ -217,8 +218,11 @@ final class AppModel: ObservableObject {
     func installScript() {
         do {
             try ScriptInstaller.install()
+            // Also copies choices saved by an older version (kept only in this
+            // app's own defaults) to where the Finder extension and toolbar app read them.
+            settings.writeSnapshot()
             scriptOK = true
-            scriptStatus = "Helper script installed."
+            scriptStatus = settings.isShared ? "Helper script installed." : "Helper script installed, but settings could not be shared."
         } catch {
             scriptOK = false
             scriptStatus = "Helper script not installed: \(error.localizedDescription)"

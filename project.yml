@@ -20,7 +20,7 @@ settings:
     # Team-prefixed App Group: works without a provisioning profile on macOS and
     # avoids the macOS 15 "access data from other apps" prompt.
     OPENINAGENT_APP_GROUP: "$(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX)"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.1.1"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     MACOSX_DEPLOYMENT_TARGET: "13.0"
@@ -110,6 +110,7 @@ targets:
       - path: Shared/Sources/Tool.swift
       - path: Shared/Sources/LaunchPlan.swift
       - path: Shared/Sources/CommandLocator.swift
+      - path: Shared/Sources/SharedSettings.swift
       - path: Shared/Resources/tools.json
         buildPhase: resources
     settings:

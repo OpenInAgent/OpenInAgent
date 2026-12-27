@@ -140,6 +140,11 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: ./scripts/package.sh
 
+      # Installs the package on the runner and checks that choices saved by the
+      # app reach a sandboxed reader with the Finder extension's identity.
+      - name: Check settings reach the Finder extension
+        run: ./scripts/test-shared-settings.sh "${{ steps.package.outputs.pkg }}"
+
       - name: Summary
         run: |
           {
