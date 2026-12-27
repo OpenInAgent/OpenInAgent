@@ -19,7 +19,7 @@ If you meant only one of these, it is a one-line change per tool in `Shared/Reso
 
 - **Finder Sync extension** (`FIFinderSync`) provides the right-click menu on items and on the window background, plus a toolbar button with a dropdown (`toolbarItemName/Image`, `menu(for: .toolbarItemMenu)`).
 - The extension **must be sandboxed**, so it cannot run `open` itself. It calls `NSUserAppleScriptTask` on a script in `~/Library/Application Scripts/<extension bundle id>/`. Scripts there run outside the sandbox, and only the user or a non-sandboxed app can put them there. The **host app is not sandboxed** and writes that script on launch.
-- Settings are shared through an **App Group** (`UserDefaults(suiteName:)`). Extension entitlements: `app-sandbox`, `application-groups`, `automation.apple-events`, `files.user-selected.read-only`.
+- Settings are shared through an **App Group** (`UserDefaults(suiteName:)`) when the build has a Team ID, and always through a **snapshot file**, `settings.plist`, that the host writes next to the runner script in `~/Library/Application Scripts/<extension bundle id>/`. A sandboxed app "may read from, but not write to, this folder" (Apple's NSUserAppleScriptTask docs), so the extension can read it without a Team ID; ad-hoc builds rely on it. Extension entitlements: `app-sandbox`, `application-groups`, `automation.apple-events`, `files.user-selected.read-only`.
 - Apps are launched with `open -a <App> <paths>`, with per-app argument templates for terminals that need them (WezTerm, kitty, Alacritty, GitKraken).
 - Installed apps are found by scanning `/Applications`, `~/Applications` and the JetBrains Toolbox folder.
 - Menu items are matched back by title, because Finder copies menu items and drops `representedObject`.
@@ -39,7 +39,7 @@ If you meant only one of these, it is a one-line change per tool in `Shared/Reso
 ```
 OpenInAgent.app  (host, SwiftUI, not sandboxed)
 ├─ Settings window: pick tools, order, default tool, terminal for agents, custom tools
-├─ On launch: scans installed tools → App Group; installs openinagent-runner.sh
+├─ On launch: scans installed tools → App Group and settings.plist; installs openinagent-runner.sh
 ├─ Contents/PlugIns/OpenInAgentFinderExtension.appex   (sandboxed Finder Sync)
 │     right-click menu + toolbar dropdown → LaunchPlan → NSUserUnixTask(runner)
 └─ Contents/Helpers/Open in Agent.app                  (cdto-style toolbar app)
@@ -57,7 +57,7 @@ Shared code (`Shared/Sources`) is compiled into all three targets:
 | `Tool.swift` | Catalog entry model (Foundation only) |
 | `LaunchPlan.swift` | Selection + tool → runner arguments; placeholder expansion (Foundation only) |
 | `ToolCatalog.swift` | Loads `tools.json`, merges custom tools, applies the user's order |
-| `SharedSettings.swift` | App Group settings |
+| `SharedSettings.swift` | Shared settings: App Group when there is one, plus the settings.plist snapshot |
 | `AppLocator.swift` | Finds apps (bundle id, then name in known folders) and CLI programs |
 | `Launcher.swift` | `UnixTaskLauncher` (extension) and `ProcessLauncher` (host/toolbar) |
 
@@ -73,7 +73,7 @@ The runner was tested on Linux with stubbed `open`/`osascript`: a folder named `
 
 ### Launch flow (right-click)
 
-1. Finder calls `menu(for:)`. The extension reads enabled tool ids from the App Group, resolves each app (cached path from the host's scan, else Launch Services by bundle id), hides missing apps, and adds items tagged by index.
+1. Finder calls `menu(for:)`. The extension reads enabled tool ids from the App Group, or from settings.plist when the build has none, resolves each app (cached path from the host's scan, else Launch Services by bundle id), hides missing apps, and adds items tagged by index.
 2. On click it takes `selectedItemURLs()` or `targetedURL()`.
 3. `LaunchPlan` builds arguments. Apps that take files get every selected item; folder-only tools (terminals, Git clients, agents) get the folder, or the parent of a selected file or package (cdto's rule).
 4. `UnixTaskLauncher` runs the runner. If the runner is missing, plain apps fall back to `NSWorkspace.open(_:withApplicationAt:)`.
@@ -118,7 +118,7 @@ Left out on purpose: discontinued tools (Fleet, DataSpell, Writerside, Hyper, Co
 
 - **Catalog**: `Shared/Resources/tools.json`. Each entry has `id`, `name`, `kind` (`app` or `cli`), `category`, `bundleIDs`, `appNames`, optional `openArgs` template (`{app}`, `{dir}`, `{dirQuery}` for a percent-encoded folder in a URL, `{paths}`), optional `helper` (a command-line tool inside the app bundle, as a relative path) with `helperArgs` (default `{dir}`), `command` for CLI tools, `acceptsFiles`, `defaultEnabled`, `note`. Adding a tool is a JSON edit.
 - **Helper route**: for a tool with `helper`, `LaunchPlan` returns `run-helper <app> <helper> <folder> <args…>`. The runner checks that the app is an absolute `.app` folder, that the helper path is relative with no `.`, `..` or empty parts, and that it resolves inside the bundle to an executable file, then starts it detached with the folder as its working directory.
-- **User settings** (App Group): enabled tools in menu order, default tool for the toolbar button, terminal for agents (Terminal or iTerm2), submenu on/off.
+- **User settings** (App Group and settings.plist): enabled tools in menu order, default tool for the toolbar button, terminal for agents (Terminal or iTerm2), submenu on/off.
 - **Custom tools**: "Add App…" (any .app) and "Add Terminal Command…" (e.g. `claude --continue`). A custom tool with a built-in id overrides it, so a user can fix a bundle id without rebuilding.
 
 ### Which tools show in the menus
@@ -131,7 +131,7 @@ The Finder menu, the extension's toolbar menu and the toolbar app's ⌥-click me
   - How it reads the PATH: it starts the shell from the user database (`pw_shell`) as `-i -l -c` (interactive too, because nvm and mise usually live in `.zshrc`) with no input and `TERM=dumb`, and asks it to print `$PATH` between markers so greetings and prompt themes don't confuse it. After 4 seconds it gives up and tries `-l -c`. If both fail it uses the common folders alone.
   - The program is taken from the command's first word, skipping `NAME=value` settings and `env` (`DEBUG=1 claude` → `claude`). A path such as `~/bin/agent` is checked as is.
   - When: on launch and every time the settings window comes forward. The file checks are cheap and run every time; the shell PATH is reread when it is more than a minute old, or right away with **Check for Agents Again**. The result is saved only after the shell PATH read has finished, so an agent that only the shell PATH finds is never hidden by an early, partial check. On the first launch, the default-on agents are picked after that read, too.
-  - Fallbacks: `commandScan` missing (host never ran, or the App Group isn't set up) shows every enabled agent, and so does a tool added since the last check, so the menu is never empty by mistake.
+  - Fallbacks: `commandScan` missing (the host app has never run) shows every enabled agent, and so does a tool added since the last check, so the menu is never empty by mistake.
   - Why the host app does it: the extension is sandboxed and can neither start a shell nor see most of the user's folders. The host app is not sandboxed (section 6), so no temporary exception is needed. The toolbar app could check for itself, but starting a login shell on every click would be slow, so it reads the same saved result.
   - Limits: shell aliases and functions are not found (only programs on disk). An agent installed while OpenInAgent has not been opened since stays hidden until the app is opened again. The settings window shows such an agent as "Not installed" with the program it looked for.
 
@@ -151,7 +151,7 @@ The Finder menu, the extension's toolbar menu and the toolbar app's ⌥-click me
 ## 7. Security notes
 
 - Paths are never interpolated into shell or AppleScript source; see section 3.
-- `command` strings for CLI tools come only from the bundled catalog or the user's own settings. Anything that can write the App Group could change them, so only our own targets share that group.
+- `command` strings for CLI tools come only from the bundled catalog or the user's own settings. Anything that can write the App Group or the extension's Application Scripts folder could change them. Only the user's own processes can write that folder, and they could already replace the runner script there, so settings.plist adds no new way in.
 - The runner rejects relative folders and commands that start with `-`.
 - The agent check never passes a tool's command to a shell: the shell only prints `$PATH`, and each program is a plain file check. Relative PATH entries (`.`, `bin`) are ignored so the result can't depend on the current folder.
 
@@ -172,7 +172,7 @@ Fixed in place:
 Risks to check on the first real run:
 
 - Automation prompts: when the extension starts an agent, macOS decides which process asks to control Terminal/iTerm2. If no prompt appears and nothing opens, check Privacy & Security > Automation.
-- App Group with a free personal team: team-prefixed groups should work on macOS without a profile, but this is the first thing to check if the extension shows "no tools enabled".
+- Settings sharing: the extension reads the App Group when the build has a Team ID, otherwise `~/Library/Application Scripts/<extension id>/settings.plist`. If Finder shows the built-in defaults, check that file exists and open the app once to rewrite it.
 - Finder Sync extensions are slow to pick up rebuilds; `killall Finder` after each install.
 
 ### First compile (2026-12-13)

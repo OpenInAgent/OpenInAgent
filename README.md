@@ -17,9 +17,9 @@ Download [`OpenInAgent-0.1.0.pkg`](https://github.com/OpenInAgent/OpenInAgent/re
 0.1.0 is ad-hoc signed, like every build so far, so it is a test build:
 
 - **macOS blocks the installer** because it isn't from an identified developer. On macOS 15 and later, open it, click Done, then go to System Settings > Privacy & Security and click **Open Anyway** next to the package. On macOS 13 and 14, Control-click the package and choose Open. Only do this for a package you downloaded from this repository.
-- **Your choices in the app don't reach the Finder menu.** Sharing settings with the Finder extension needs an Apple Team ID (the App Group), which an ad-hoc build doesn't have. The Finder menu then shows the built-in defaults: the default apps you have installed, plus Claude Code and Codex CLI even if they aren't installed. The one-click toolbar button and the app itself work normally.
+- **0.1.0 only: your choices in the app don't reach the Finder menu.** The Finder menu shows the built-in defaults instead. Version 0.1.1 fixes this for ad-hoc signed builds too: the app saves your choices where the Finder extension can read them, and choices you made in 0.1.0 carry over when you update.
 
-A package signed with a Developer ID and notarized has neither problem. See "Release builds on GitHub" below.
+A package signed with a Developer ID and notarized doesn't get blocked. See "Release builds on GitHub" below.
 
 ## Requirements
 
