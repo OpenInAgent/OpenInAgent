@@ -26,6 +26,11 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      runner:
+        description: Mac to build on (pick Intel when GitHub's Apple-chip Macs are busy; both build a universal app)
+        type: choice
+        options: [macos-15, macos-15-intel]
+        default: macos-15
       draft_release:
         description: Make a draft release v<version> with the package
         type: boolean
@@ -44,7 +49,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 45
     outputs:
       version: ${{ steps.version.outputs.version }}
