@@ -8,13 +8,13 @@ Three ways to use it:
 - **Toolbar dropdown** from the Finder extension (two clicks).
 - **One-click toolbar button** "Open in Agent" (cdto style): click opens your default tool, ⌥-click shows a menu. Works even without the extension.
 
-> Status: early. It builds and its unit tests pass on GitHub's macOS runners (Xcode 16.4, macOS 15), but nobody has tried it on a real Mac yet. See DESIGN.md, section 8.
+> Status: early. Version 0.1.0, a pre-release test build, came out on 2026-12-27. It builds and its unit tests pass on GitHub's macOS runners (Xcode 16.4, macOS 15). A few of its tools have been tried on a real Mac (DESIGN.md, section 4), most not yet.
 
 ## Install the package
 
-Download `OpenInAgent-<version>.pkg` from the [Releases](https://github.com/OpenInAgent/OpenInAgent/releases) page, open it and follow the installer. It puts `OpenInAgent.app` in /Applications. Then open the app once and follow "Install and turn on" below.
+Download [`OpenInAgent-0.1.0.pkg`](https://github.com/OpenInAgent/OpenInAgent/releases/download/v0.1.0/OpenInAgent-0.1.0.pkg) from the [0.1.0 release](https://github.com/OpenInAgent/OpenInAgent/releases/tag/v0.1.0) (its `.sha256` file holds the checksum), open it and follow the installer. It puts `OpenInAgent.app` in /Applications. Then open the app once and follow "Install and turn on" below.
 
-Packages that say "ad-hoc signed" (every build so far) are test builds:
+0.1.0 is ad-hoc signed, like every build so far, so it is a test build:
 
 - **macOS blocks the installer** because it isn't from an identified developer. On macOS 15 and later, open it, click Done, then go to System Settings > Privacy & Security and click **Open Anyway** next to the package. On macOS 13 and 14, Control-click the package and choose Open. Only do this for a package you downloaded from this repository.
 - **Your choices in the app don't reach the Finder menu.** Sharing settings with the Finder extension needs an Apple Team ID (the App Group), which an ad-hoc build doesn't have. The Finder menu then shows the built-in defaults: the default apps you have installed, plus Claude Code and Codex CLI even if they aren't installed. The one-click toolbar button and the app itself work normally.
