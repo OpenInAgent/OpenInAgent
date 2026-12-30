@@ -8,7 +8,7 @@ Three ways to use it:
 - **Toolbar dropdown** from the Finder extension (two clicks).
 - **One-click toolbar button** "Open in Agent" (cdto style): click opens your default tool, ⌥-click shows a menu. Works even without the extension.
 
-> Status: early. Version 0.1.0, a pre-release test build, came out on 2026-12-27. It builds and its unit tests pass on GitHub's macOS runners (Xcode 16.4, macOS 15). A few of its tools have been tried on a real Mac (DESIGN.md, section 4), most not yet.
+> Status: early. Version 0.1.0, a pre-release test build, came out on 2026-12-27. It builds and its unit tests pass on GitHub's macOS runners (Xcode 16.4, macOS 15). Nobody has tried it on a real Mac yet.
 
 ## Install the package
 

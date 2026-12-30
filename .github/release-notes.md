@@ -11,6 +11,6 @@ Everything from 0.1.0 is still here: 82 built-in tools, among them 22 terminal c
 
 **If this is a pre-release, the package is an unsigned test build:** macOS blocks the installer at first. On macOS 15 and later, open it, click Done, then go to System Settings > Privacy & Security and click Open Anyway. On macOS 13 and 14, Control-click the package and choose Open.
 
-It builds and passes its tests on GitHub's macOS runners, including a check that installs the package and reads the app's settings back as the sandboxed Finder extension would. Finder itself drawing the menu has only been tried on real Macs for a few tools. Please report problems in [Issues](https://github.com/OpenInAgent/OpenInAgent/issues).
+It builds and passes its tests on GitHub's macOS runners, including a check that installs the package and reads the app's settings back as the sandboxed Finder extension would. Nobody has tried it on a real Mac yet, so Finder itself drawing the menu is untested. Please report problems in [Issues](https://github.com/OpenInAgent/OpenInAgent/issues).
 
 The `.sha256` file next to the package holds its SHA-256 checksum.
